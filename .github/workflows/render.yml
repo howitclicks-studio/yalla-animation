@@ -1,0 +1,57 @@
+name: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: project folder under projects/ (for example test_key)
+        required: true
+        default: test_key
+  push:
+    paths:
+      - 'skills/yalla-story/projects/**'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: dependencies
+        run: |
+          cd skills/yalla-story
+          npm install --no-audit --no-fund
+          pip install -q -r requirements.txt
+
+      - name: project
+        id: proj
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.project }}" >> "$GITHUB_OUTPUT"
+          else
+            P=$(git diff --name-only HEAD~1 HEAD -- skills/yalla-story/projects | sed -n 's#^skills/yalla-story/projects/\([^/]*\)/.*#\1#p' | head -1)
+            echo "name=${P:-test_key}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: render
+        run: bash scripts/render-in-actions.sh "${{ steps.proj.outputs.name }}"
+
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ steps.proj.outputs.name }}
+          path: skills/yalla-story/projects/${{ steps.proj.outputs.name }}/out/film.mp4
+          if-no-files-found: warn

@@ -1,0 +1,1 @@
+{"duration": 9.8, "voice": "vo.wav", "sfx_level": 0.3, "music_level": 0.2, "music_fade_in": 2, "music_fade_out": 2, "sfx": [], "music": [{"start": 0, "end": 9.8, "bpm": 96, "chords": [[57, 60, 64, 69], [55, 59, 62, 67]], "pad": 0.5, "arp": [[0, 0, 0.5], [0.5, 2, 0.45]], "bass": [[0, 0, 0.6]], "drums": [[0, "k"], [2, "s"]]}]}

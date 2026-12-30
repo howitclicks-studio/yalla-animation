@@ -1,0 +1,2 @@
+file '/workspace/yalla-github/skills/yalla-story/projects/test_key/out/p0.mp4'
+file '/workspace/yalla-github/skills/yalla-story/projects/test_key/out/p1.mp4'
